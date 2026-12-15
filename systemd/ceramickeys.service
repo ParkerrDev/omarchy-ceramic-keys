@@ -1,0 +1,24 @@
+# Typing sounds: the Ceramic Keys sound pack on every key press.
+# `ceramickeys on` and `ceramickeys off` enable and disable this unit.
+[Unit]
+Description=ceramickeys: typing sounds
+Documentation=https://github.com/Psyda/CeramicKeys
+PartOf=graphical-session.target
+After=graphical-session.target pipewire.service wireplumber.service
+
+[Service]
+ExecStart=%h/.local/bin/ceramickeys run
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+# It reads the keyboards and plays sounds, and has no business with a network
+# or with anybody's files: it gets neither.
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+ProtectHome=read-only
+ProtectSystem=strict
+# Its status, for `ceramickeys status`, is the one thing it writes.
+RuntimeDirectory=ceramickeys
+
+[Install]
+WantedBy=graphical-session.target

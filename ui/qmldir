@@ -1,0 +1,3 @@
+module ui
+singleton Engine 1.0 Engine.qml
+Label 1.0 Label.qml

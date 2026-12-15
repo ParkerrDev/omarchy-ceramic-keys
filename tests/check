@@ -1,0 +1,13 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+ln -s "${OMARCHY_PATH:-/usr/share/omarchy}/shell" "$tmp/qs"
+cargo fmt --check
+cargo clippy --locked --all-targets --all-features -- -D warnings
+cargo test --locked
+shellcheck setup install.sh uninstall.sh tests/check tests/plugin.sh
+/usr/lib/qt6/bin/qmllint -I "$tmp" -I "$PWD" "$PWD/BarWidget.qml" "$PWD"/ui/*.qml
+omarchy plugin validate "$PWD"
+tests/plugin.sh

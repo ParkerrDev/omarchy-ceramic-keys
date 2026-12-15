@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.parkerrdev.ceramickeys",
+  "name": "Ceramic Keys",
+  "version": "1.1.0",
+  "author": "Psyda (original app and sounds), Andrew Parker Hunt (Omarchy port)",
+  "license": "MIT",
+  "description": "Try three ceramic keys from the bar. Give typing its own volume and output. System-wide sounds require setup and keyboard access.",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "Ceramic Keys",
+    "description": "Typing sounds, volume and audio output.",
+    "category": "Audio",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

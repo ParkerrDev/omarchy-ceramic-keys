@@ -1,0 +1,21 @@
+{
+  "title": "Ceramic Keys",
+  "on": "Ceramic Keys is on at %1%. Right-click to turn off.",
+  "off": "Ceramic Keys is off. Right-click to turn on.",
+  "toggle": "Typing sounds",
+  "volume": "Volume",
+  "output": "Sound output",
+  "default": "System default",
+  "missing": "The selected output is disconnected. Using the system default.",
+  "noOutputs": "Could not list audio outputs.",
+  "refresh": "Refresh outputs",
+  "readError": "Could not read Ceramic Keys. Check config.toml and the user service.",
+  "writeError": "Could not apply the change. Check the output and service, then try again.",
+  "retry": "Try again",
+  "setup": "Set up Ceramic Keys",
+  "explain": "You can try these sounds without keyboard access. To hear clicks as you type, set up the player and choose Psyda’s pack or Porcelain.",
+  "credit": "Psyda · Omarchy port by Andrew Parker Hunt",
+  "sample": "Try Porcelain",
+  "listen": "Try the keys",
+  "previewError": "Could not play the sample. Check your audio output."
+}

@@ -1,0 +1,52 @@
+[package]
+name = "ceramickeys"
+version = "0.1.0"
+edition = "2024"
+description = "Typing sounds for Omarchy: the Ceramic Keys sound pack on every keystroke, on Wayland"
+publish = false
+
+[dependencies]
+anyhow = "1"
+evdev = "0.13"
+# The sound goes to PipeWire directly, on a thread promoted to real time: the
+# way round through its ALSA emulation was heard as a delay behind each key.
+cpal = { version = "0.18", features = ["pipewire", "realtime-dbus"] }
+# Decoding only.
+rodio = { version = "0.23", default-features = false, features = ["mp3", "wav", "vorbis", "flac"] }
+rtrb = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tempfile = { version = "3", default-features = false }
+thiserror = "2"
+toml = "1"
+toml_edit = "0.25"
+
+[profile.release]
+overflow-checks = true
+panic = "abort"
+lto = "thin"
+strip = true
+
+[lints.rust]
+unsafe_code = "forbid"
+unreachable_code = "deny"
+unreachable_patterns = "deny"
+unused = { level = "deny", priority = -1 }
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+expect_used = "warn"
+unreachable = "warn"
+indexing_slicing = "deny"
+arithmetic_side_effects = "warn"
+mem_forget = "deny"
+undocumented_unsafe_blocks = "warn"
+allow_attributes = "warn"
+allow_attributes_without_reason = "warn"
+dbg_macro = "warn"
+print_stdout = "warn"
+print_stderr = "warn"
