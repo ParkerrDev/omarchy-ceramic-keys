@@ -1,6 +1,6 @@
 # Ceramic Keys for Omarchy
 
-[![Ceramic Keys for Omarchy. Three glazed keycaps with C, K and a sound wave. Original by Psyda. Omarchy port by Andrew Parker Hunt.](preview.png)](https://raw.githubusercontent.com/ParkerrDev/omarchy-ceramic-keys/master/demo/ceramic-keys.mp4)
+[![Ceramic Keys by Psyda, ported by Andrew Parker Hunt. In the bar, choose Speakers and raise the clicks from 18% to 48%.](docs/demo.webp)](https://raw.githubusercontent.com/ParkerrDev/omarchy-ceramic-keys/master/demo/ceramic-keys.mp4)
 
 [Hear the 14-second demo](https://raw.githubusercontent.com/ParkerrDev/omarchy-ceramic-keys/master/demo/ceramic-keys.mp4) · [Install](#install) · [Keyboard access](#keyboard-access) · [Psyda’s original app](https://github.com/Psyda/CeramicKeys)
 
