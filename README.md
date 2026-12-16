@@ -1,14 +1,17 @@
 # Ceramic Keys for Omarchy
 
+Play keyboard clicks through your speakers while music stays in your headphones.
+
+[Hear the 12-second demo](https://raw.githubusercontent.com/ParkerrDev/omarchy-ceramic-keys/master/demo/ceramic-keys.mp4) · [Keyboard access](#keyboard-access) · [Psyda’s original app](https://github.com/Psyda/CeramicKeys)
+
 [![Ceramic Keys by Psyda, ported by Andrew Parker Hunt. Try A, Space and Enter at 18% volume on the system output.](docs/demo.webp)](https://raw.githubusercontent.com/ParkerrDev/omarchy-ceramic-keys/master/demo/ceramic-keys.mp4)
-
-[Hear the 12-second demo](https://raw.githubusercontent.com/ParkerrDev/omarchy-ceramic-keys/master/demo/ceramic-keys.mp4) · [Install](#install) · [Keyboard access](#keyboard-access) · [Psyda’s original app](https://github.com/Psyda/CeramicKeys)
-
-Give your keyboard its own volume and audio output. Keep music in your headphones and play the clicks through your laptop speakers.
 
 [Psyda](https://github.com/Psyda) created Ceramic Keys, the original recordings and the rules for choosing a sound. [Andrew Parker Hunt](https://github.com/ParkerrDev) built the Wayland player and Omarchy widget. The demo plays Psyda’s original sounds at 18% volume with a 256-frame buffer.
 
-## Install
+**Keyboard access is optional.** Joining the `input` group lets other programs running as your user read keystrokes. Review [keyboard access](#keyboard-access) before setup.
+
+<details>
+<summary><a name="install"></a><b>Install</b></summary>
 
 On Omarchy 4.6 with Quickshell and PipeWire, review the code and run
 
@@ -25,7 +28,10 @@ omarchy plugin add https://github.com/ParkerrDev/omarchy-ceramic-keys.git --enab
 
 Setup builds the player locally with Git, Rust (Cargo), a C toolchain, Clang, pkgconf and the ALSA, PipeWire and D-Bus headers. On Arch the relevant packages are `git`, `rust` or a configured `rustup`, `base-devel`, `clang`, `pkgconf`, `alsa-lib`, `pipewire`, `libpipewire` and `dbus`. The build may download Cargo dependencies. The player uses systemd user services, WirePlumber and `notify-send`. Setup uses `flock` from util-linux.
 
-## Controls
+</details>
+
+<details>
+<summary><a name="controls"></a><b>Controls</b></summary>
 
 | Action | Result |
 | --- | --- |
@@ -39,13 +45,19 @@ The default volume is 18%. A held key sounds once. Space has its own samples. Sh
 
 A Bluetooth device can add noticeable delay. Choose built-in speakers or wired headphones for quicker feedback. If an output disappears the player can fall back to the system default.
 
-## Keyboard access
+</details>
+
+<details>
+<summary><a name="keyboard-access"></a><b>Keyboard access</b></summary>
 
 The optional service needs membership in the `input` group. Check with `id -nG`. Membership lets **other programs running as your user** read input devices too. Ask your administrator about that access before enabling it. Setup never changes group membership.
 
 While running, the service receives physical keyboard presses across apps, including password fields. It immediately reduces each press to a sound group in [keys.rs](src/keys.rs). It keeps a total count and never logs the keys or typed text. The widget reads service and audio settings. The [systemd unit](systemd/ceramickeys.service) isolates the service from the network and mounts the home directory read-only. Switch it off to stop listening.
 
-## Settings and updates
+</details>
+
+<details>
+<summary><a name="settings-and-updates"></a><b>Settings and updates</b></summary>
 
 ```sh
 ceramickeys status
@@ -76,7 +88,10 @@ To update the widget, run `omarchy plugin update io.github.parkerrdev.ceramickey
 ~/.config/omarchy/plugins/io.github.parkerrdev.ceramickeys/setup
 ```
 
-## Removal
+</details>
+
+<details>
+<summary><a name="removal"></a><b>Removal</b></summary>
 
 If you also want to remove the player, run the first command before removing the widget. Removing just the widget leaves the service running if you had it on.
 
@@ -87,8 +102,13 @@ omarchy plugin remove io.github.parkerrdev.ceramickeys
 
 The uninstaller keeps settings and user sounds. It removes an unchanged checkout of Psyda’s pack. Pass `--purge` to the uninstaller to remove settings too.
 
-## Credits and license
+</details>
+
+<details>
+<summary><a name="credits-and-license"></a><b>Credits and license</b></summary>
 
 The Omarchy port, [demo artwork and source code](demo/) use the [MIT license](LICENSE). Setup fetches the sound pack directly from [Psyda’s Ceramic Keys](https://github.com/Psyda/CeramicKeys/tree/ce5255759ae5ec0d1cc859444c0405b8d3ce33ae). Psyda retains the rights to the recordings you hear in the demo. The plugin ships without sample files.
 
 Run `tests/check` for formatting, Clippy, Rust tests, QML lint, Omarchy validation and a setup and removal test in a disposable home. Tests also need jq, ShellCheck and Qt 6 development tools.
+
+</details>
