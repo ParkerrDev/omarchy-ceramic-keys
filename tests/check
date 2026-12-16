@@ -4,6 +4,7 @@ cd "$(dirname "$0")/.."
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 ln -s "${OMARCHY_PATH:-/usr/share/omarchy}/shell" "$tmp/qs"
+python3 -I -B tests/preview.py
 cargo fmt --check
 cargo clippy --locked --all-targets --all-features -- -D warnings
 cargo test --locked

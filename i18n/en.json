@@ -12,9 +12,13 @@
   "readError": "Could not read Ceramic Keys. Check config.toml and the user service.",
   "writeError": "Could not apply the change. Check the output and service, then try again.",
   "retry": "Try again",
-  "setup": "Set up Ceramic Keys",
-  "explain": "Setup downloads Psyda’s original sounds and installs the player. It needs keyboard access to play clicks as you type.",
-  "credit": "Psyda · Omarchy port by Andrew Parker Hunt",
+  "setup": "Set up system-wide sounds",
+  "explain": "Try the original sounds at 18%. The first try downloads them from GitHub. Playing in other apps needs a player and keyboard access.",
+  "credit": "Sounds by Psyda · Omarchy port by Andrew Parker Hunt",
   "listen": "Try the keys",
-  "previewError": "Could not play the sample. Check your audio output."
+  "previewError": "Could not play the sounds. Check your connection and audio output.",
+  "type": "Try typing",
+  "typeHint": "Type here to hear the keys. Nothing you type is saved.",
+  "loading": "Loading Psyda’s recordings…",
+  "close": "Close"
 }

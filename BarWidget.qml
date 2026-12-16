@@ -31,11 +31,15 @@ BarWidget {
   function toggle() { Ceramic.Engine.write(["toggle"]) }
   onPopupOpenChanged: if (popupOpen) {
     sampleFailed = false
+    preview.failed = false
     Ceramic.Engine.failed = false
     Ceramic.Engine.refresh(true)
   }
 
   Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
+
+  Ceramic.Preview { id: preview }
+  Ceramic.TypingPad { id: pad; sound: preview; catalog: strings }
 
   BarIconButton {
     id: button
@@ -104,10 +108,10 @@ BarWidget {
       Column {
         width: parent.width
         spacing: Style.space(6)
-        visible: root.ready && Ceramic.Engine.canPreview
+        visible: Ceramic.Engine.mode === "setup" || (root.ready && Ceramic.Engine.canPreview)
         Ceramic.Label {
           width: parent.width
-          text: strings.t("listen")
+          text: strings.t(preview.busy ? "loading" : "listen")
         }
         RowLayout {
           width: parent.width
@@ -129,6 +133,10 @@ BarWidget {
               Accessible.onPressAction: clicked()
               onClicked: {
                 root.sampleFailed = false
+                if (!root.ready) {
+                  preview.prepare(modelData)
+                  return
+                }
                 const next = voices.find(v => !v.running)
                 if (!next) return
                 next.command = Ceramic.Engine.cli.concat(["preview", modelData])
@@ -144,9 +152,19 @@ BarWidget {
             }
           }
         }
+        Button {
+          width: parent.width
+          visible: !root.ready
+          focusable: true
+          text: strings.t("type")
+          onClicked: {
+            root.close()
+            pad.open()
+          }
+        }
         Ceramic.Label {
           width: parent.width
-          visible: root.sampleFailed
+          visible: root.sampleFailed || preview.failed
           wrapMode: Text.Wrap
           text: strings.t("previewError")
         }

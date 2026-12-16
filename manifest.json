@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "io.github.parkerrdev.ceramickeys",
   "name": "Ceramic Keys",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "author": "Psyda (original app and sounds), Andrew Parker Hunt (Omarchy port)",
   "license": "MIT",
-  "description": "Play Psyda’s original Ceramic Keys sounds as you type. Control volume and output from the bar. Requires setup and keyboard access.",
+  "description": "Try Psyda’s original typing sounds from the bar. Playing across apps requires setup and keyboard access.",
   "kinds": ["bar-widget"],
   "entryPoints": { "barWidget": "BarWidget.qml" },
   "barWidget": {

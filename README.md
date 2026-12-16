@@ -19,12 +19,13 @@ On Omarchy 4.6 with Quickshell and PipeWire, review the code and run
 omarchy plugin add https://github.com/ParkerrDev/omarchy-ceramic-keys.git --enable
 ```
 
-1. Check [keyboard access](#keyboard-access) and the build requirements below.
-2. Click the keyboard icon in the bar and choose **Set up Ceramic Keys**. Confirm in the terminal. Setup downloads Psyda’s sounds from GitHub on a fresh install. It keeps existing sounds and settings.
-3. Reopen the popup and try **A**, **Space** and **Enter**. The keys play through the installed player even with typing sounds off.
-4. Flip the switch to hear clicks as you type. The switch also controls playback at login.
+Click the keyboard icon and choose **Try typing**. Press keys while the window has focus, or click **A**, **Space** and **Enter** in the popup. Escape closes the window. The test uses the default output at 18%. It saves no text and needs no keyboard permissions.
 
-<img src="docs/setup.png" width="360" alt="Ceramic Keys setup with a keyboard access notice"> <img src="docs/widget.png" width="410" alt="Typing sounds at 18 percent on the system default output">
+On the first try, Python 3 and curl fetch one pinned archive from Psyda’s repository. The plugin checks the SHA-256 digest of the 22 active recordings, caches only those MP3s and plays them with PipeWire’s `pw-play`. Later tries work offline. Adding the widget downloads no sounds and starts no service.
+
+**To play across apps**, check [keyboard access](#keyboard-access) and the build requirements below. Choose **Set up system-wide sounds** and confirm in the terminal. Setup keeps existing sounds and settings. Reopen the popup and flip the switch to hear clicks as you type. The switch also controls playback at login.
+
+<img src="docs/widget.png" width="410" alt="Typing sounds at 18 percent on the system default output">
 
 Setup builds the player locally with Git, Rust (Cargo), a C toolchain, Clang, pkgconf and the ALSA, PipeWire and D-Bus headers. On Arch the relevant packages are `git`, `rust` or a configured `rustup`, `base-devel`, `clang`, `pkgconf`, `alsa-lib`, `pipewire`, `libpipewire` and `dbus`. The build may download Cargo dependencies. The player uses systemd user services, WirePlumber and `notify-send`. Setup uses `flock` from util-linux.
 
@@ -93,14 +94,14 @@ To update the widget, run `omarchy plugin update io.github.parkerrdev.ceramickey
 <details>
 <summary><a name="removal"></a><b>Removal</b></summary>
 
-If you also want to remove the player, run the first command before removing the widget. Removing just the widget leaves the service running if you had it on.
+For the widget alone, run only the second command. If you installed the system-wide player and want to remove it, run the first command before removing the widget. Removing just the widget leaves the service running if you had it on.
 
 ```sh
 ~/.config/omarchy/plugins/io.github.parkerrdev.ceramickeys/uninstall.sh
 omarchy plugin remove io.github.parkerrdev.ceramickeys
 ```
 
-The uninstaller keeps settings and user sounds. It removes an unchanged checkout of Psyda’s pack. Pass `--purge` to the uninstaller to remove settings too.
+You can delete the preview cache in `$XDG_CACHE_HOME/ceramickeys/` (normally `~/.cache/ceramickeys/`) at any time. The uninstaller keeps settings and user sounds. It removes an unchanged checkout of Psyda’s pack. Pass `--purge` to the uninstaller to remove settings too.
 
 </details>
 
@@ -109,6 +110,6 @@ The uninstaller keeps settings and user sounds. It removes an unchanged checkout
 
 The Omarchy port, [demo artwork and source code](demo/) use the [MIT license](LICENSE). Setup fetches the sound pack directly from [Psyda’s Ceramic Keys](https://github.com/Psyda/CeramicKeys/tree/ce5255759ae5ec0d1cc859444c0405b8d3ce33ae). Psyda retains the rights to the recordings you hear in the demo. The plugin ships without sample files.
 
-Run `tests/check` for formatting, Clippy, Rust tests, QML lint, Omarchy validation and a setup and removal test in a disposable home. Tests also need jq, ShellCheck and Qt 6 development tools.
+Run `tests/check` for offline preview integrity tests, formatting, Clippy, Rust tests, QML lint, Omarchy validation and a setup and removal test in a disposable home. Tests also need jq, ShellCheck and Qt 6 development tools.
 
 </details>
