@@ -168,6 +168,7 @@ dependencies = [
  "anyhow",
  "cpal",
  "evdev",
+ "libc",
  "rodio",
  "rtrb",
  "serde",

@@ -104,10 +104,10 @@ BarWidget {
       Column {
         width: parent.width
         spacing: Style.space(6)
-        visible: Ceramic.Engine.mode === "setup" || (root.ready && Ceramic.Engine.canPreview)
+        visible: root.ready && Ceramic.Engine.canPreview
         Ceramic.Label {
           width: parent.width
-          text: root.ready ? strings.t("listen") : strings.t("sample")
+          text: strings.t("listen")
         }
         RowLayout {
           width: parent.width
@@ -131,9 +131,7 @@ BarWidget {
                 root.sampleFailed = false
                 const next = voices.find(v => !v.running)
                 if (!next) return
-                const file = Qt.resolvedUrl("porcelain/porcelain-" + modelData + "1.wav")
-                next.command = root.ready ? Ceramic.Engine.cli.concat(["preview", modelData])
-                  : ["/usr/bin/timeout", "3", "pw-play", "--volume=0.18", decodeURIComponent(String(file).slice(7))]
+                next.command = Ceramic.Engine.cli.concat(["preview", modelData])
                 next.running = true
               }
               // Keep the number of simultaneous previews bounded during fast clicks.

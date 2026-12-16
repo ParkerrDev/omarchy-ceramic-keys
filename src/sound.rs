@@ -15,7 +15,8 @@
 //! - The stream stays ready between bursts of typing, and is only put to rest
 //!   after minutes without a key.
 
-use std::fs::{self, File};
+use std::fs;
+use std::io::Cursor;
 use std::num::NonZero;
 use std::path::Path;
 use std::process::Command;
@@ -33,8 +34,11 @@ use rodio::source::UniformSourceIterator;
 
 /// More files than this in the folder are not read.
 const MAX_FILES: usize = 256;
-/// A sample longer than this (about ten seconds) is cut: these are clicks.
+/// Reject samples longer than about ten seconds.
 const MAX_LENGTH: usize = 1_000_000;
+const MAX_INPUT: usize = 4 * 1024 * 1024;
+/// At most 32 MiB of decoded audio per pack, measured in f32 values.
+const MAX_VALUES: usize = 32 * 1024 * 1024 / size_of::<f32>();
 const KINDS: [&str; 4] = ["mp3", "wav", "ogg", "flac"];
 /// The form every sample is brought to, and the output is opened in.
 const RATE: u32 = 48_000;
@@ -58,14 +62,20 @@ pub struct Decoded {
     pub cut_ms: f32,
 }
 
-fn decode(path: &Path, file: String) -> Result<Decoded> {
-    let decoder = Decoder::try_from(File::open(path)?)?;
+fn decode(path: &Path, file: String, room: usize) -> Result<Decoded> {
+    let bytes = crate::files::read(path, MAX_INPUT)?;
+    let decoder = Decoder::try_from(Cursor::new(bytes))?;
     let (channels, rate) = (
         NonZero::new(CHANNELS).context("no channels")?,
         NonZero::new(RATE).context("no rate")?,
     );
     // Whatever the file's own rate and channels are, it is played as these.
-    let mut data: Vec<f32> = UniformSourceIterator::new(decoder, channels, rate).take(MAX_LENGTH).collect();
+    let limit = room.min(MAX_LENGTH);
+    let mut data = Vec::new();
+    let count = limit.saturating_add(1);
+    data.try_reserve_exact(count)?;
+    data.extend(UniformSourceIterator::new(decoder, channels, rate).take(count));
+    ensure!(data.len() <= limit, "sample exceeds the per-sample or total decoded limit");
     let cut = lead_in(&data, usize::from(CHANNELS), RATE);
     data.drain(..cut.min(data.len()));
     ensure!(!data.is_empty(), "there is no sound in it");
@@ -84,6 +94,10 @@ fn decode(path: &Path, file: String) -> Result<Decoded> {
 /// # Errors
 /// When the folder cannot be listed.
 pub fn load(folder: &Path) -> Result<(Vec<Decoded>, Vec<String>)> {
+    load_with_budget(folder, MAX_VALUES)
+}
+
+fn load_with_budget(folder: &Path, mut room: usize) -> Result<(Vec<Decoded>, Vec<String>)> {
     let entries = fs::read_dir(folder).with_context(|| format!("the sound pack is not at {}", folder.display()))?;
     let mut names: Vec<String> = entries
         .take(MAX_FILES)
@@ -99,8 +113,15 @@ pub fn load(folder: &Path) -> Result<(Vec<Decoded>, Vec<String>)> {
     names.sort();
     let (mut decoded, mut problems) = (Vec::new(), Vec::new());
     for name in names {
-        match decode(&folder.join(&name), name.clone()) {
-            Ok(sample) => decoded.push(sample),
+        if room == 0 {
+            problems.push("decoded pack size limit reached".to_owned());
+            break;
+        }
+        match decode(&folder.join(&name), name.clone(), room) {
+            Ok(sample) => {
+                room = room.saturating_sub(sample.data.len());
+                decoded.push(sample);
+            }
             Err(error) => problems.push(format!("{name}: {error}")),
         }
     }
@@ -422,5 +443,30 @@ impl Output {
             0 => format!("{}{state}", self.what),
             complaints => format!("{}{state}; it has complained {complaints} times", self.what),
         }
+    }
+}
+
+#[cfg(test)]
+mod limits {
+    use super::*;
+
+    #[test]
+    fn samples_share_one_decoded_budget() -> Result<()> {
+        let folder = tempfile::tempdir()?;
+        // Two frames of signed 16-bit stereo at 48 kHz.
+        let mut wav = b"RIFF\x2c\0\0\0WAVEfmt \x10\0\0\0\x01\0\x02\0".to_vec();
+        wav.extend_from_slice(b"\x80\xbb\0\0\0\xee\x02\0\x04\0\x10\0data\x08\0\0\0");
+        wav.extend_from_slice(&[0x10; 8]);
+        for name in ["a.wav", "b.wav"] {
+            fs::write(folder.path().join(name), &wav)?;
+        }
+        let (samples, problems) = load_with_budget(folder.path(), 6)?;
+        assert_eq!(samples.len(), 1);
+        assert_eq!(problems.len(), 1);
+        assert!(problems.iter().any(|p| p.contains("decoded limit")));
+        let (samples, problems) = load_with_budget(folder.path(), 8)?;
+        assert_eq!(samples.len(), 2);
+        assert_eq!(problems, Vec::<String>::new());
+        Ok(())
     }
 }

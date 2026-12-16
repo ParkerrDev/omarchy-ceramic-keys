@@ -7,6 +7,7 @@ publish = false
 
 [dependencies]
 anyhow = "1"
+libc = "0.2"
 evdev = "0.13"
 # The sound goes to PipeWire directly, on a thread promoted to real time: the
 # way round through its ALSA emulation was heard as a delay behind each key.

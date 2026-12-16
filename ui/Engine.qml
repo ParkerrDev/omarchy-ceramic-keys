@@ -128,12 +128,11 @@ Singleton {
   // systemd removes the runtime file when the service stops. Repainting
   // status while typing must never launch another command.
   FileView {
-    path: Quickshell.env("XDG_RUNTIME_DIR") + "/ceramickeys/status"
+    path: Quickshell.env("XDG_RUNTIME_DIR") + "/ceramickeys/active"
     printErrors: false
     watchChanges: true
-    onFileChanged: reload()
-    onLoaded: if (root.mode === "ready" && !root.playing) root.refresh()
-    onLoadFailed: if (root.mode === "ready" && root.playing) root.refresh()
+    preload: false
+    onFileChanged: root.refresh()
   }
 
   Component.onCompleted: refresh()

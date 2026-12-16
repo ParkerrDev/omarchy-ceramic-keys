@@ -20,23 +20,9 @@ pub fn default_assignment(file: &str) -> Assignment {
     let pool = match file {
         "key12.mp3" | "key13.mp3" | "key14.mp3" | "key15.mp3" | "key17.mp3" | "key18.mp3" | "letter_1.wav" | "letter_2.wav"
         | "letter_3.wav" => None,
-        "backspace01.mp3"
-        | "backspace02.mp3"
-        | "backspace03.mp3"
-        | "backspace04.mp3"
-        | "backspace05.mp3"
-        | "enter01.mp3"
-        | "enter02.mp3"
-        | "enter03.mp3"
-        | "porcelain-enter1.wav"
-        | "porcelain-enter2.wav"
-        | "porcelain-enter3.wav" => Some(Pool::Big),
-        "space01.mp3"
-        | "space02.mp3"
-        | "space03.mp3"
-        | "porcelain-space1.wav"
-        | "porcelain-space2.wav"
-        | "porcelain-space3.wav" => Some(Pool::Space),
+        "backspace01.mp3" | "backspace02.mp3" | "backspace03.mp3" | "backspace04.mp3" | "backspace05.mp3" | "enter01.mp3"
+        | "enter02.mp3" | "enter03.mp3" => Some(Pool::Big),
+        "space01.mp3" | "space02.mp3" | "space03.mp3" => Some(Pool::Space),
         _ => Some(Pool::Letters),
     };
     Assignment { pool, volume: 1.0 }
@@ -138,17 +124,6 @@ impl Picker {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn porcelain_covers_all_three_groups() {
-        for (kind, count, pool) in [("key", 7, Pool::Letters), ("enter", 3, Pool::Big), ("space", 3, Pool::Space)] {
-            for number in 1..=count {
-                let name = format!("porcelain-{kind}{number}.wav");
-                assert_eq!(default_assignment(&name).pool, Some(pool));
-                assert!(std::path::Path::new("porcelain").join(name).is_file());
-            }
-        }
-    }
 
     #[test]
     fn the_pack_as_its_author_set_it() {

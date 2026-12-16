@@ -8,6 +8,7 @@
 //! ceramickeys run                  the service itself (systemd runs this)
 //! ```
 
+mod files;
 mod keys;
 mod panel;
 mod sound;
@@ -65,7 +66,7 @@ fn places() -> Result<Places> {
 }
 
 fn read_settings(places: &Places) -> Result<Settings> {
-    match fs::read_to_string(&places.settings) {
+    match files::text(&places.settings) {
         Ok(text) => Ok(Settings::parse(&text)?),
         Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(Settings::default()),
         Err(error) => Err(error).with_context(|| format!("reading {}", places.settings.display())),
@@ -210,7 +211,7 @@ impl Service {
         );
         let folder = self.places.status.parent().map_or(Ok(()), fs::create_dir_all);
         never_mind(
-            folder.and_then(|()| fs::write(&self.places.status, text)),
+            folder.and_then(|()| files::publish(&self.places.status, &text)),
             "a status that cannot be written is not a reason to stop the sounds",
         );
     }
@@ -284,6 +285,12 @@ fn run() -> Result<()> {
         writeln!(io::stderr().lock(), "ceramickeys: left out {problem}")?;
     }
     ensure!(!decoded.is_empty(), "there is no sound file in {}", places.sounds.display());
+    // systemd supplies the runtime directory and removes it on stop.
+    // The shell watches only this empty marker, never the status payload.
+    never_mind(
+        fs::File::create_new(places.status.with_file_name("active")).map(drop),
+        "the bar also checks systemd when opened",
+    );
     let listening = Arc::new(AtomicUsize::new(0));
     let (keys, presses) = mpsc::sync_channel::<Pool>(WAITING);
     let watched = Arc::clone(&listening);
@@ -322,7 +329,11 @@ fn status() -> Result<()> {
     let mut out = io::stdout().lock();
     if systemctl(&["is-active", "--quiet", UNIT])? {
         writeln!(out, "on")?;
-        write!(out, "{}", fs::read_to_string(&places.status).unwrap_or_default())?;
+        match files::text(&places.status) {
+            Ok(text) => write!(out, "{text}")?,
+            Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+            Err(error) => return Err(error.into()),
+        }
     } else {
         writeln!(out, "off")?;
     }

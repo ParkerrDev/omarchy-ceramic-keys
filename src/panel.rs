@@ -5,7 +5,7 @@ use std::io::{self, Write};
 use std::path::Path;
 use std::process::Command;
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Context, Result, bail, ensure};
 use serde::Serialize;
 
 use crate::{UNIT, folder, places, read_settings, sound};
@@ -74,7 +74,7 @@ fn save(file: &Path, key: &str, mut value: toml_edit::Value) -> Result<()> {
     };
     let parent = path.parent().context("missing settings directory")?;
     fs::create_dir_all(parent)?;
-    let mut doc = match fs::read_to_string(&path) {
+    let mut doc = match crate::files::text(&path) {
         Ok(text) => {
             ceramickeys::settings::Settings::parse(&text)?;
             text.parse::<toml_edit::DocumentMut>()?
@@ -89,6 +89,7 @@ fn save(file: &Path, key: &str, mut value: toml_edit::Value) -> Result<()> {
         doc.insert(key, toml_edit::Item::Value(value));
     }
     let text = doc.to_string();
+    ensure!(text.len() <= crate::files::TEXT_LIMIT, "settings are too large");
     ceramickeys::settings::Settings::parse(&text)?;
     let mut staged = tempfile::NamedTempFile::new_in(parent)?;
     if let Ok(metadata) = fs::metadata(&path) {

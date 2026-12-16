@@ -1,4 +1,5 @@
-"""Cut the isolated desk capture at normal speed, with sound from the Speakers monitor."""
+"""Cut the real player and widget monitor recordings at normal speed."""
+import sys
 import subprocess as sp
 from tempfile import TemporaryDirectory
 from pathlib import Path
@@ -14,27 +15,31 @@ w=1080
 source=base/'widget.mkv'
 n=rate//fps
 intro=84
-panel=252
+panel=180
 finish=96
 count=intro+panel+finish
 mix=np.zeros((count*n,2),np.float32)
 def decode(path):
     return np.frombuffer(sp.check_output(['ffmpeg','-v','error','-i',path,'-f','f32le','-ar','48000','-ac','2','-']),'<f4').reshape(-1,2)
-def type_line(text,times):
-    for i,(c,t) in enumerate(zip(text,times,strict=True)):
-        key='enter' if c=='\n' else 'space' if c==' ' else 'key'
-        number=i% (7 if key=='key' else 3)+1
-        wavelet=decode(base.parent/'porcelain'/f'porcelain-{key}{number}.wav')
-        mix[t*n:t*n+len(wavelet)]+=wavelet*.43
 
+# Both card lines come from a single performance of typing.rs.
+# Align each line on its first transient to remove recorder startup latency.
 name='Ceramic Keys'
 ticks=[2,7,10,14,17,22,26,32,39,43,47,53]
-type_line(name,ticks)
-offset=18
-mix[intro*n:(intro+panel)*n]=decode(source)[offset*n:(offset+panel)*n]
 sample='hello omarchy\n'
 ending=[intro+panel+x for x in (4,8,11,14,17,21,29,34,37,41,46,50,54,62)]
-type_line(sample,ending)
+offset=18
+widget,typing=map(decode,sys.argv[1:])
+mix[intro*n:(intro+panel)*n]=widget[offset*n:(offset+panel)*n]
+hits=np.flatnonzero(np.max(np.abs(typing),axis=1)>.001)
+starts=hits[np.r_[True,np.diff(hits)>rate*.8]]
+if len(starts)!=2:
+    raise ValueError("Expected two lines of typing with a pause between them")
+for first,tick in zip(starts,(ticks[0],ending[0]),strict=True):
+    take=typing[first-96:first+int(rate*2.55)]
+    at=tick*n-96
+    mix[at:at+len(take)]=take
+# One mastering gain leaves the relative levels of every click intact.
 mix*=.88/np.max(np.abs(mix))
 levels=np.max(np.abs(mix.reshape(-1,960,2)),axis=(1,2))
 back=Image.open(base/'wide.png').convert('RGB').crop((1060,0,2400,1340)).resize((1080,1080),Image.Resampling.LANCZOS)
@@ -72,8 +77,7 @@ def draw(f,stream):
         d.rectangle((0,0,89,59),fill=card.getpixel((2,1)))
         d.rectangle((990,0,w,59),fill=card.getpixel((2,1)))
         waveform(d,f,927,'#9cc9ff')
-        phase=(f-intro)/fps
-        caption="Give typing its own output" if phase<2.6 else "Porcelain at 18%" if phase<5.2 else "Porcelain at 48%"
+        caption="Psyda’s original sounds"
         d.text((540,1010),caption,font=mono(43),fill=paper,anchor='mm')
     else:
         im=Image.new('RGB',(w,w),ink)

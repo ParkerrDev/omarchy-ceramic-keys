@@ -13,9 +13,8 @@
   "writeError": "Could not apply the change. Check the output and service, then try again.",
   "retry": "Try again",
   "setup": "Set up Ceramic Keys",
-  "explain": "You can try these sounds without keyboard access. To hear clicks as you type, set up the player and choose Psyda’s pack or Porcelain.",
+  "explain": "Setup downloads Psyda’s original sounds and installs the player. It needs keyboard access to play clicks as you type.",
   "credit": "Psyda · Omarchy port by Andrew Parker Hunt",
-  "sample": "Try Porcelain",
   "listen": "Try the keys",
   "previewError": "Could not play the sample. Check your audio output."
 }

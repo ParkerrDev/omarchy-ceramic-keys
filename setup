@@ -13,7 +13,8 @@ Ceramic Keys
 
 Original app and sounds by Psyda. Omarchy port by Andrew Parker Hunt.
 Setup builds the Rust player and installs it as a user service.
-It replaces an earlier player and service file, keeping your settings.
+It fetches Psyda's original pack from GitHub if needed. Existing settings
+and sounds stay in place.
 
 The service reads every physical key press to pick a sound. It runs without
 network access and does not record which keys you press. It needs permission
@@ -21,25 +22,12 @@ to read keyboards. Setup does not grant that permission.
 
 After setup, use the switch in the bar to turn sounds on at login.
 TEXT
-install_mode=--plugin
-if [[ ! -e ${XDG_DATA_HOME:-$HOME/.local/share}/ceramickeys/pack ]]; then
-  echo '1. Ceramic Keys by Psyda (download from GitHub)'
-  echo '2. Porcelain (the sounds you can try in the popup)'
-  read -r -p 'Choose your sounds [1/2] ' pack
-  case "$pack" in
-    1) ;;
-    2) install_mode=--porcelain ;;
-    *) exit 0 ;;
-  esac
-else
-  echo "Keeping your current sound pack."
-fi
 read -r -p 'Install for this user? [y/N] ' answer
 case "$answer" in
   y|Y|yes|YES) ;;
   *) exit 0 ;;
 esac
-if ! ./install.sh "$install_mode"; then
+if ! ./install.sh --plugin; then
   echo "Setup failed. Check the message above."
   pause
   exit 1
